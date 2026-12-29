@@ -6,12 +6,12 @@ import yamlToJSON from '@/services/yaml';
 import { Metadata } from 'next';
 
 type Props = {
-  params: { id: string };
-  searchParams: { [key: string]: string | string[] | undefined };
+  params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { yaml } = await getPage('foln-cms-md', `pages/blog/${params.id}`);
+  const { id } = await params;
+  const { yaml } = await getPage('foln-cms-md', `pages/blog/${id}`);
   if (!yaml)
     return {
       title: 'Francisco Ossian - Blog',
@@ -28,15 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: settings?.description,
     authors: settings?.authors ?? [{ name: 'Francisco Ossian', url: 'https://foln.dev' }],
     openGraph: {
-      url: settings?.OG?.url ?? `https://www.foln.dev/blog/${params.id}`,
+      url: settings?.OG?.url ?? `https://www.foln.dev/blog/${id}`,
       title: settings?.OG?.title,
       description: settings?.OG?.description,
     },
   };
 }
 
-export default async function Post({ params }: { params: { id: string } }) {
-  const { yaml, markdonw, lastCommit } = await getPage('foln-cms-md', `pages/blog/${params.id}`);
+export default async function Post({ params }: Props) {
+  const { id } = await params;
+  const { yaml, markdonw, lastCommit } = await getPage('foln-cms-md', `pages/blog/${id}`);
   const settings = await yamlToJSON(yaml[0].object.text);
   return (
     <>
