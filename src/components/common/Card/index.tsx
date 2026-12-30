@@ -20,7 +20,7 @@ const Card = ({
   supportingText,
   media,
 }: CardProps) => {
-  const Header = () => (
+  const header = (
     <div id="header" className="w-full">
       <p className="uppercase text-xs font-bold">{headerText}</p>
       <small className="text-gray-400">{subHeaderText}</small>
@@ -28,9 +28,9 @@ const Card = ({
     </div>
   );
 
-  let Content = () => (
+  const content = (
     <div className="size-52 flex flex-col justify-center items-center gap-2 p-4">
-      <Header />
+      {header}
       {media && (
         <div
           id="media"
@@ -47,7 +47,7 @@ const Card = ({
     return (
       <div className="relative size-52">
         <div className="overflow-hidden rounded-xl text-white bg-[#18181B] py-2">
-          <Content />
+          {content}
         </div>
       </div>
     );
@@ -55,7 +55,7 @@ const Card = ({
   return (
     <div className="hover:border-gray-900 border-2 rounded-3xl transition-all relative size-52">
       <div className="overflow-hidden rounded-xl text-white py-2">
-        <Content />
+        {content}
       </div>
     </div>
   );

@@ -1,154 +1,126 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
-import { ArrowTopRightOnSquareIcon } from '@heroicons/react/24/solid';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import type { Project } from '@/services/projects';
+import { Art, Badge, Card, Info, Others, Row, panelBackground } from './parts';
 
-const Tag = ({ label, index }: { label: string; index: number }) => {
-  return (
-    <motion.span
-      initial={{ scale: 0 }}
-      animate={{ scale: 1 }}
-      transition={{ duration: 0.3, type: 'tween', delay: index * 0.1 }}
-      className="h-fit break-keep text-nowrap text-white bg-black text-center rounded-xl py-[4px] px-[6px] text-sm font-medium">
-      {label}
-    </motion.span>
-  );
-};
+const FEATURED = 3;
+const OTHERS = 5;
 
-const Project = ({ project, selected }: { project: itemType; selected: boolean }) => {
-  return (
-    <div
-      data-selected={selected}
-      className="flex flex-col justify-center pl-8 gap-2 font-bold data-[selected=true]:bg-primary cursor-pointer transition bg-[#D9D9D9] rounded-xl rounded-tr-none w-full h-24 overflow-hidden">
-      <div className="flex items-center gap-3">
-        <div className="size-8 relative rounded-full bg-white overflow-hidden max-[320px]:hidden">
-          <Image fill src={project.icon ?? ''} alt={project.title + '/project-icon'} />
-        </div>
-        <div>
-          {project.title}{' '}
-          <span data-selected={selected} className="data-[selected=false]:text-[#717171]">
-            • {project.involvement} {project?.context && '•'} {project.context}
-          </span>
-        </div>
-      </div>
-      <div className="text-[12px]">{project.category}</div>
-    </div>
-  );
-};
+const Projects = ({ list }: { list: Project[] }) => {
+  // sem "featured" no CMS, os três primeiros da lista viram destaque
+  const marked = list.filter((p) => p.featured);
+  const featured = (marked.length ? marked : list).slice(0, FEATURED);
+  const others = list.filter((p) => !featured.includes(p)).slice(0, OTHERS);
 
-const Detail = ({ project }: { project: itemType }) => {
+  const shown = [...featured, ...others];
+  // slug: o que o painel grande mostra; mobile: o acordeão aberto no celular
+  const [slug, setSlug] = useState(featured[0]?.slug);
+  const [mobile, setMobile] = useState(featured[0]?.slug);
+  const [open, setOpen] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const selected = shown.find((p) => p.slug === slug) ?? shown[0];
+  if (!selected) return null;
+
+  const pick = (next: string) => {
+    setSlug(next);
+    if (featured.some((p) => p.slug === next)) setMobile(next);
+    setOpen(null);
+  };
+  const toggle = (next: string) => {
+    setSlug(next);
+    setOpen(open === next ? null : next);
+  };
+
   return (
-    <div className="max-w-[594px] w-full max-lg:mt-10 relative">
-      <div
-        style={{
-          background: '#D9D9D9',
-          backgroundImage:
-            'linear-gradient(45deg,rgba(255, 255, 255, 0.2) 0%, rgba(0, 0, 0, 0.2) 100%)',
-        }}
-        className="w-full h-fit rounded-xl p-6 max-[320px]:pt-2 flex flex-col gap-8">
-        <div className="flex flex-col gap-8 w-[65%] max-lg:w-full leading-[111%]">
-          <div className="flex justify-between items-end flex-wrap max-lg:w-[70%]">
-            <div className="text-2xl uppercase font-bold text-tertiary">{project.title}</div>
-            <button className="font-bold base-button hover:!bg-primary w-40 max-lg:w-32 flex justify-center items-center gap-3">
-              <ArrowTopRightOnSquareIcon className="size-6" />
-              ver mais
-            </button>
+    <MotionConfig reducedMotion="user">
+      <div className="w-full">
+        {/* desktop e tablet */}
+        <div className="mt-8 w-full max-internal-phone:hidden">
+          <div className="grid grid-cols-3 gap-[18px]">
+            {featured.map((p, i) => (
+              <Card
+                key={p.slug}
+                project={p}
+                position={i}
+                selected={p === selected}
+                sparks={p.slug === (hover ?? selected.slug)}
+                onSelect={() => pick(p.slug)}
+                onHover={(hovering) => setHover(hovering ? p.slug : null)}
+              />
+            ))}
           </div>
-          <div>{project.subtitle}</div>
-        </div>
-        <div className="flex max-lg:flex-wrap">
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="w-96 h-48 relative overflow-hidden rounded-3xl max-internal-tablet:hidden">
-            {project?.image && (
-              <Image src={project?.image ?? ''} alt={project?.title + '/media'} fill />
-            )}
-          </motion.div>
-          <div className="flex justify-start items-center w-40 max-lg:w-full max-lg:mt-9 max-internal-tablet:m-0">
-            <div className="flex flex-wrap justify-end items-center gap-3 h-fit">
-              {project?.tags &&
-                project?.tags.map((tag, i) => <Tag index={i} key={i} label={tag} />)}
+
+          <div className="mt-10 flex items-start gap-6 max-internal-desktop:items-stretch max-internal-desktop:flex-col max-internal-desktop:gap-8">
+            <div
+              className="relative min-h-[387px] min-w-0 flex-1 overflow-hidden rounded-[22px] border border-white/10"
+              style={panelBackground}>
+              {/* todos ficam no HTML (SEO); só o selecionado aparece */}
+              {shown.map((p) => (
+                <motion.div
+                  key={p.slug}
+                  className={`h-full min-h-[385px] ${p === selected ? 'flex' : 'hidden'}`}
+                  initial={false}
+                  animate={p === selected ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+                  transition={{ duration: p === selected ? 0.3 : 0 }}>
+                  <Art project={p} active={p === selected} className="w-1/2 shrink-0" />
+                  <div className="flex min-w-0 flex-1 flex-col justify-center py-6 pl-3 pr-8">
+                    {featured.includes(p) && <Badge large>Projeto em destaque</Badge>}
+                    <h3 className="mt-4 text-[28px] font-bold leading-8 text-white">
+                      {p.title}
+                    </h3>
+                    <p className="mt-5 text-base leading-[26px] text-white/90 line-clamp-3">
+                      {p.subtitle}
+                    </p>
+                    <div className="mt-6 flex flex-col gap-7">
+                      <Info project={p} active={p === selected} />
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
             </div>
+
+            <aside className="flex min-h-[389px] w-[272px] shrink-0 flex-col max-internal-desktop:min-h-0 max-internal-desktop:w-full">
+              <Others others={others} total={list.length} active={selected.slug} onPick={pick} />
+            </aside>
           </div>
         </div>
-      </div>
-      <motion.div
-        key={project.title}
-        initial={{ x: 50 }}
-        animate={{ x: 10 }}
-        exit={{ x: 50 }}
-        transition={{ duration: 0.5, type: 'tween' }}
-        style={{
-          background: 'rgba(0,0,0,0.2)',
-          border: '1px solid hsla(0, 0%, 100%, 0.26)',
-          backgroundImage:
-            'linear-gradient(45deg,rgba(151, 151, 151, 0.25) 0%, rgba(49, 49, 49, 1) 100%)',
-        }}
-        className="absolute size-52 max-lg:size-24 max-[320px]:size-16 -top-8 max-[320px]:-top-2 -right-8 max-lg:-right-0 max-internal-phone:right-5  overflow-hidden rounded-xl">
-        <div className="relative w-full h-full">
-          <Image src={project?.icon ?? ''} alt={project?.title + '/media-icon'} fill />
-        </div>
-      </motion.div>
-    </div>
-  );
-};
 
-const Projects = ({ list }: { list: itemType[] }) => {
-  const [selected, setSelected] = useState<itemType>(list[0]);
-  return (
-    <AnimatePresence mode="wait">
-      <motion.div className="w-full flex gap-2 justify-start items-start">
-        <ul className="w-full flex flex-col gap-4">
-          {list.map((project) => (
-            <li key={project.title}>
-              <div
-                className="w-full text-left"
-                onKeyDown={() => setSelected(project)}
-                onClick={() => setSelected(project)}>
-                <Project selected={project.title === selected?.title} project={project} />
-                <AnimatePresence>
-                  {project.title === selected.title && (
+        {/* celular: o esqueleto de acordeão, com o visual da referência */}
+        <div className="w-full internal-phone:hidden">
+          <ul className="flex flex-col gap-4">
+            {featured.map((p) => (
+              <li key={p.slug}>
+                <Row project={p} selected={p.slug === mobile} onSelect={() => pick(p.slug)} />
+                <AnimatePresence initial={false}>
+                  {p.slug === mobile && (
                     <motion.div
-                      className="hidden max-internal-phone:block overflow-hidden"
-                      key={selected.title}
-                      initial={{ opacity: 0, y: 50, height: '1px' }}
-                      animate={{ opacity: 1, y: 0, height: 'auto' }}
-                      exit={{ opacity: 0, y: 50, height: '1px' }}
+                      className="overflow-hidden"
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
                       transition={{ duration: 0.3 }}>
-                      <Detail project={selected} />
+                      <div
+                        className="mt-3 flex flex-col gap-4 rounded-2xl border border-white/10 p-4"
+                        style={panelBackground}>
+                        <Art project={p} active className="h-48" />
+                        <p className="text-sm leading-6 text-white/90">{p.subtitle}</p>
+                        <Info project={p} active />
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="max-internal-phone:hidden">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selected.title}
-              initial={{ opacity: 0, x: 50 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 50 }}
-              transition={{ duration: 0.3 }}>
-              <Detail project={selected} />
-            </motion.div>
-          </AnimatePresence>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8">
+            <Others others={others} total={list.length} active={open} onPick={toggle} dropdown />
+          </div>
         </div>
-      </motion.div>
-    </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 };
-
-export type itemType = Partial<{
-  context: string;
-  involvement: string;
-  category: string;
-  title: string;
-  subtitle: string;
-  tags: string[];
-  image: string;
-  icon: string;
-}>;
 
 export default Projects;

@@ -11,7 +11,7 @@ const Content = ({ title }: { title: string }) => (
     id="content"
     className="text-white w-full pb-6 pt-2 internal-tablet:pb-8 internal-tablet:pt-4">
     <div className="w-[90%] max-w-[1024px] mx-auto flex flex-row justify-between items-center gap-3">
-      <h1 className="text-2xl max-[320px]:text-xl internal-tablet:text-5xl font-bold font-space-grotesk text-left break-words flex-1 min-w-0 pr-2">
+      <h1 className="text-2xl max-[320px]:text-xl internal-tablet:text-5xl text-balance font-bold font-space-grotesk text-left break-words flex-1 min-w-0 pr-2">
         {title}
       </h1>
 
@@ -19,7 +19,7 @@ const Content = ({ title }: { title: string }) => (
         <div className="w-16 h-16 max-[320px]:w-14 max-[320px]:h-14 internal-tablet:w-28 internal-tablet:h-28 relative">
           <Image
             src="https://media.starlightcms.io/workspaces/foln/folndev/original/me-drawpng-igv3cmob9t.png"
-            alt="me draw"
+            alt="Desenho de Francisco Ossian"
             fill
             className="object-contain"
             priority
@@ -39,7 +39,7 @@ const AboveMin = ({ title }: { title: string }) => {
         onEnter={() => setSecond(false)}
         onLeave={() => setSecond(true)}
         className="overflow-hidden w-full flex justify-center items-center">
-        <div
+        <header
           id="above"
           className="relative overflow-hidden pt-4 rounded-b-3xl w-full max-w-[1280px]">
           <div className="w-[90%] max-w-[1024px] mx-auto">
@@ -47,7 +47,7 @@ const AboveMin = ({ title }: { title: string }) => {
           </div>
           <Content title={title} />
           <ImageBG />
-        </div>
+        </header>
       </AboveMotion>
 
       {second && (
