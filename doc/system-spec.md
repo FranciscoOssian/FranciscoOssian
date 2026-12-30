@@ -10,7 +10,7 @@
     - **GitHub (Social):** Redirects for social profiles and project links.
 
 ## 2) High-Level Architecture
-- **Framework:** Next.js 14 (App Router) utilizing Server Components for data fetching.
+- **Framework:** Next.js 16 (App Router) utilizing Server Components for data fetching.
 - **Layered Structure:**
     - **App Layer:** Defines routes, layouts, and page-level data requirements.
     - **Component Layer:** Reusable UI units divided into `common` (layout, formatting) and `pages` (feature-specific).
@@ -27,7 +27,7 @@
 ## 4) Core Components
 - **GitHub Services:** Set of functions using GraphQL to fetch pages, posts, settings, and repo data.
 - **MdToHTML:** Complex processor using `unified`, `remark`, and `rehype` to transform Markdown into styled HTML, including LaTeX and code highlighting.
-- **Projects Component:** A "client-side" interactive list managing local state for selected project details.
+- **Projects Component:** Home shows featured projects and a short list; `/projetos` has the filterable, paginated grid (`?tag=`). Each project has `/projetos/<slug>` (optional CMS fields in `cms-projects.md`).
 - **DynamicLib Hook:** A custom hook to lazy-load heavy libraries like `motion/react` only when needed in the client.
 
 ## 5) Integration Points
@@ -37,7 +37,7 @@
 
 ## 6) State & Persistence
 - **Content State:** Persisted in the `foln-cms-md` GitHub repository.
-- **Application State:** Primarily stateless on the server; minimal UI state (like `selectedProject`) managed locally in React `useState`.
+- **Application State:** Primarily stateless on the server; minimal UI state (filters, page) managed locally in React `useState`.
 - **Caching:** Uses Next.js `fetch` cache with a `revalidate` period of 86400 seconds (24 hours).
 
 ## 7) Execution Model
@@ -54,3 +54,9 @@
 - **API Rate Limits:** Dependent on GitHub GraphQL API limits (mitigated by 24h caching).
 - **Build-time Dependency:** Metadata generation and page rendering require a valid GitHub token and network access.
 - **Client Bundling:** Use of heavy libraries for rendering (unified) and animation (framer-motion) requires careful handling (e.g., lazy loading).
+
+## SEO
+
+- Todo projeto e destaque vai no HTML do servidor: o que não aparece é escondido com `hidden`, nunca desmontado.
+- Toda rota indexável define `alternates.canonical` e `openGraph.images`. A base das URLs é o `metadataBase` de `app/layout.tsx`.
+- `openGraph` de uma rota substitui o do layout inteiro, então repita os campos necessários.

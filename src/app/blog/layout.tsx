@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: settings?.description,
     openGraph: {
       url: 'https://www.foln.dev/blog',
+      images: ['/me-draw.png'],
       title: settings?.OG?.title ?? 'Francisco Ossian - blog',
       description: settings?.OG?.description ?? '',
     },

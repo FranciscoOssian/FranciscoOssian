@@ -11,12 +11,12 @@ The Francisco Ossian Portfolio (foln.dev) exists as a professional digital prese
 
 ## 3) Core User Flows
 - **Exploring Professional Background:** Users land on the home page, read the "About" section and "What I do" to understand the developer's expertise.
-- **Reviewing Projects:** Users scroll to the "Projects" section, interact with the project list to see details, and follow links to external repositories or live demos.
+- **Reviewing Projects:** Users see featured projects on the home, open `/projetos` to filter all of them, and open a project page.
 - **Consuming Technical Content:** Users navigate to the "Blog" section, browse post summaries, and read full articles.
 - **Initiating Contact:** Users use the WhatsApp CTA buttons or social media links in the header/footer to start a conversation.
 
 ## 4) Core Features
-- **Dynamic Project Showcase:** Interactive list of projects with categories, tags, and descriptive details.
+- **Dynamic Project Showcase:** Featured projects on the home, a filterable `/projetos` grid and a page per project.
 - **Markdown-based Blog:** A reading experience for technical articles with support for syntax highlighting and mathematical formulas (LaTeX).
 - **Service Highlights:** Explicit listing of offered services (Front-end, Back-end, Mobile, Cloud, Automations).
 - **Integrated Contact Points:** Quick access to WhatsApp, LinkedIn, GitHub, and Email.
@@ -33,7 +33,8 @@ The Francisco Ossian Portfolio (foln.dev) exists as a professional digital prese
     - Hero section with main value proposition and primary CTA.
     - "About" Bento-style panel.
     - "What I do" highlight section.
-    - Interactive "Projects" list.
+    - Featured "Projects" section.
+- **Project Page:** Details, technologies and related projects.
 - **Blog Listing Page:** Grid/List of available posts fetched from the CMS.
 - **Blog Post Page:** Full-screen reading experience with markdown rendering.
 

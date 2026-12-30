@@ -147,6 +147,30 @@ function rehypeTerminalWrapper() {
   };
 }
 
+// o título da página já é o h1; títulos vazios só confundem leitor de tela
+function rehypeHeadings() {
+  return (tree: any) => {
+    visit(tree, 'element', (node: any, index: number | undefined, parent: any) => {
+      if (!/^h[1-6]$/.test(node.tagName) || !parent || index === undefined) return;
+      const hasContent = node.children?.some((c: any) => c.type !== 'text' || c.value.trim());
+      if (!hasContent) {
+        parent.children.splice(index, 1);
+        return index;
+      }
+      if (node.tagName === 'h1') node.tagName = 'h2';
+    });
+  };
+}
+
+// fórmula larga rola na horizontal: precisa receber foco do teclado
+function rehypeScrollableMath() {
+  return (tree: any) => {
+    visit(tree, 'element', (node: any) => {
+      if (node.properties?.className?.includes('katex-display')) node.properties.tabIndex = 0;
+    });
+  };
+}
+
 const processor = unified()
   .use(remarkParse)
   .use(remarkMath)
@@ -154,9 +178,11 @@ const processor = unified()
   .use(remarkRehype, { allowDangerousHtml: true })
   .use(rehypeRaw)
   .use(rehypeGist)
+  .use(rehypeHeadings)
   .use(rehypeHighlight)
   .use(rehypeTerminalWrapper)
   .use(rehypeKatex, { output: 'htmlAndMathml' })
+  .use(rehypeScrollableMath)
   .use(rehypeStringify, { allowDangerousHtml: true });
 
 async function MdToHTML({ text }: { text: string }) {
