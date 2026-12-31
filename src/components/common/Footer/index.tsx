@@ -36,7 +36,7 @@ const UlComponent: React.FC<UlComponentProps> = ({ items, className }) => (
             item
           )
         ) : item.href ? (
-          <Link href={item.href} className="flex size-11 items-center justify-center">
+          <Link href={item.href} className="flex size-11 items-center justify-center max-internal-phone:size-9">
             <span className="relative block size-8">
               <Image
                 src={item.src ?? ''}
