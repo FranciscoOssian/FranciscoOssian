@@ -4,6 +4,7 @@ import BentoPanel from '@/components/common/BentoPanel';
 import { InternalLayout } from '@/components/common/InternalLayout';
 import OpacityCard from '@/components/common/OpacityCard';
 import Projects from '@/components/pages/home/Projects';
+import Frame from '@/components/pages/home/Projects/Frame';
 import { SectionSlide } from '@/components/pages/home/sectionSlide';
 
 import getPage from '@/services/github/getPage';
@@ -50,14 +51,23 @@ export default async function Home() {
             }}
           />
         </SectionSlide>
-        <SectionSlide className="w-full flex justify-center items-center flex-col gap-7">
-          <h2
-            id="projetos"
-            className="text-5xl max-internal-phone:text-2xl font-bold text-secondary scroll-mt-6">
-            PROJETOS
-          </h2>
-          <Projects list={projects} />
-        </SectionSlide>
+        <SectionSlide className="w-full">
+            <Frame>
+              <div className="text-right">
+                <h2
+                  id="projetos"
+                  className="scroll-mt-6 text-5xl font-bold text-secondary max-internal-phone:text-2xl">
+                  PROJETOS
+                </h2>
+                <p className="mt-3 font-light leading-5 text-white">
+                  Veja alguns dos meus projetos.
+                </p>
+              </div>
+              <div className="max-internal-phone:mt-6">
+                <Projects list={projects} />
+              </div>
+            </Frame>
+          </SectionSlide>
       </InternalLayout>
     </main>
   );

@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowRightIcon } from '@heroicons/react/24/outline';
-import { ChevronDownIcon, ChevronRightIcon, Squares2X2Icon, StarIcon } from '@heroicons/react/24/solid';
+import { ChevronDownIcon, ChevronRightIcon, StarIcon } from '@heroicons/react/24/solid';
 import Sparks from '@/components/common/Sparks';
 import type { Project } from '@/services/projects';
 
@@ -60,20 +60,29 @@ export const Card = ({
       type="button"
       aria-pressed={selected}
       onClick={onSelect}
-      className={`flex h-full min-h-[152px] w-full flex-col rounded-2xl border-2 bg-[#d2d4d6] px-3 pb-3 pt-2 text-left text-black transition-shadow ${
-        selected
-          ? 'border-[#b4f4b9] shadow-[0_0_0_5px_#24612b]'
-          : 'border-transparent hover:shadow-[0_0_0_3px_#24612b]'
+      className={`group flex h-full min-h-[152px] w-full flex-col rounded-2xl border-2 border-transparent bg-[#d2d4d6] px-3 pb-3 pt-2 text-left text-black transition ${
+        selected ? '' : 'hover:-translate-y-1 hover:shadow-[0_0_0_3px_#24612b]'
       }`}>
       <Badge>Em destaque</Badge>
       <span className="mt-4 flex w-full items-start gap-5 px-2 max-internal-desktop:gap-3 max-internal-desktop:px-0">
-        <Icon project={project} className="size-[88px] rounded-2xl max-internal-desktop:size-14" />
+        <Icon
+          project={project}
+          className="size-[88px] rounded-2xl transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 max-internal-desktop:size-14"
+        />
         <span className="min-w-0 pt-0.5">
           <span className="block text-lg font-bold leading-6">{project.title}</span>
           <span className="mt-1.5 text-[13px] leading-[19px] line-clamp-3">{project.subtitle}</span>
         </span>
       </span>
     </button>
+    {selected && (
+      <motion.span
+        aria-hidden
+        layoutId="project-ring"
+        transition={{ type: 'spring', bounce: 0.25, duration: 0.55 }}
+        className="pointer-events-none absolute inset-0 rounded-2xl border-2 border-[#b4f4b9] shadow-[0_0_0_5px_#24612b]"
+      />
+    )}
   </div>
 );
 
@@ -107,51 +116,40 @@ export const Row = ({
   </button>
 );
 
-// fundo do painel: brilho no canto inferior esquerdo e duas órbitas finas
+// ícone do painel: chega "voando" da direção de onde veio o clique
 export const Art = ({
   project,
   active,
+  from,
   className,
 }: {
   project: Project;
   active: boolean;
+  from: { x: number; y: number };
   className: string;
 }) => (
-  <div className={`relative flex items-center justify-center ${className}`}>
-    <svg
-      aria-hidden
-      viewBox="0 0 400 387"
-      preserveAspectRatio="none"
-      className="absolute inset-0 h-full w-full"
-      fill="none"
-      stroke="rgba(255,255,255,0.14)">
-      <path d="M36 200 C44 80 110 20 170 38 C262 66 330 120 322 205 C312 300 190 372 80 386" />
-      <path d="M0 210 C60 140 170 62 262 66" />
-    </svg>
+  <div className={`flex items-center justify-center ${className}`}>
     <motion.span
-      className={`relative block overflow-hidden rounded-3xl ${
-        project.image ? 'aspect-[16/10] w-[88%]' : 'aspect-square w-[58%] max-w-[232px]'
-      }`}
+      className="relative block aspect-square w-[58%] max-w-[220px] overflow-hidden rounded-[32px]"
       initial={false}
-      animate={active ? { opacity: 1, x: 0 } : { opacity: 0, x: 40 }}
-      transition={{ duration: active ? 0.7 : 0 }}>
-      {(project.image ?? project.icon) && (
+      animate={
+        active
+          ? { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }
+          : { opacity: 0, ...from, scale: 0.4, rotate: from.x < 0 ? -12 : 12 }
+      }
+      transition={active ? { type: 'spring', bounce: 0.35, duration: 0.7 } : { duration: 0 }}>
+      {project.icon && (
         <Image
           fill
-          sizes="400px"
-          src={project.image ?? project.icon ?? ''}
-          alt={`Tela do projeto ${project.title}`}
+          sizes="220px"
+          src={project.icon}
+          alt={`Ícone do projeto ${project.title}`}
           className="object-cover"
         />
       )}
     </motion.span>
   </div>
 );
-
-export const panelBackground = {
-  background:
-    'radial-gradient(75% 95% at 0% 100%, rgba(126,137,156,0.85) 0%, rgba(126,137,156,0) 62%), radial-gradient(35% 90% at 104% 30%, rgba(80,87,104,0.45) 0%, rgba(80,87,104,0) 100%), #15181a',
-};
 
 export const Info = ({ project, active }: { project: Project; active: boolean }) => (
   <>
@@ -176,8 +174,6 @@ export const Info = ({ project, active }: { project: Project; active: boolean })
   </>
 );
 
-const row =
-  'flex items-center gap-[18px] rounded-2xl border border-white/5 bg-white/5 px-4 text-white hover:border-primary transition-colors';
 
 const Summary = ({ project }: { project: Project }) => (
   <div className="flex flex-col gap-2.5 px-4 pb-4 pt-1">
@@ -207,13 +203,11 @@ const Summary = ({ project }: { project: Project }) => (
 
 export const Others = ({
   others,
-  total,
   active,
   dropdown,
   onPick,
 }: {
   others: Project[];
-  total: number;
   active: string | null;
   // celular: abre um resumo no próprio item; desktop: só alimenta o painel grande
   dropdown?: boolean;
@@ -227,15 +221,23 @@ export const Others = ({
         return (
           <li
             key={p.slug}
-            className={`rounded-2xl border bg-white/5 text-white transition-colors ${
-              current ? 'border-primary' : 'border-white/5 hover:border-primary'
+            className={`relative rounded-2xl border bg-white/5 text-white transition-colors ${dropdown ? '' : 'flex flex-1 flex-col'} ${
+              current && dropdown ? 'border-primary' : 'border-white/5 hover:border-primary/50'
             }`}>
+            {current && !dropdown && (
+              <motion.span
+                aria-hidden
+                layoutId="other-mark"
+                transition={{ type: 'spring', bounce: 0.25, duration: 0.45 }}
+                className="pointer-events-none absolute -inset-px rounded-2xl border-2 border-primary"
+              />
+            )}
             <button
               type="button"
               aria-expanded={dropdown ? current : undefined}
               aria-pressed={dropdown ? undefined : current}
               onClick={() => onPick(p.slug)}
-              className="flex h-[50px] w-full items-center gap-[18px] px-4 text-left">
+              className={`flex w-full items-center ${dropdown ? 'h-[50px]' : 'min-h-[50px] flex-1'} gap-[18px] px-4 text-left`}>
               <Icon project={p} className="size-[34px] rounded-[9px]" />
               <span className="truncate text-sm">{p.title}</span>
               {dropdown && (
@@ -258,15 +260,6 @@ export const Others = ({
           </li>
         );
       })}
-      <li className="mt-auto">
-        <Link href="/projetos" className={`${row} h-11 !gap-3 whitespace-nowrap`}>
-          <span className="flex w-[34px] justify-center">
-            <Squares2X2Icon className="size-5" />
-          </span>
-          <span className="text-[13px] font-medium">Ver todos os projetos ({total})</span>
-          <ChevronRightIcon className="ml-auto size-4 shrink-0" />
-        </Link>
-      </li>
     </ul>
   </div>
 );
